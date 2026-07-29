@@ -1,5 +1,5 @@
 import { IProblemRepository } from '../../repository/problem.repository.interface';
-import { GenerationPipeline, GenerationType } from '../../../ai/generation';
+import { GenerationPipeline, GenerationType, AIHistoryService } from '../../../ai';
 import { ProblemAIResponseDTO } from '../dto';
 import { ProblemAIMapper } from '../mapper';
 import { ProblemAIValidator } from '../validator';
@@ -8,7 +8,8 @@ import { ProblemAIError, UnsupportedProblemGenerationError } from '../errors';
 export class ProblemAIService {
   constructor(
     private readonly problemRepository: IProblemRepository,
-    private readonly generationPipeline: GenerationPipeline
+    private readonly generationPipeline: GenerationPipeline,
+    private readonly historyService: AIHistoryService
   ) {}
 
   async generateExplanation(userId: string, problemId: string): Promise<ProblemAIResponseDTO> {
@@ -57,6 +58,9 @@ export class ProblemAIService {
         type: generationType,
         context,
       });
+
+      // Persist content boundaries mapping securely.
+      await this.historyService.saveGeneration(problemId, result);
 
       return ProblemAIMapper.toResponseDTO(result);
     } catch (error) {

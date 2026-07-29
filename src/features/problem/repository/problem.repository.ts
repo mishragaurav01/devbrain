@@ -105,9 +105,9 @@ export class ProblemRepository implements IProblemRepository {
   /**
    * Internal generic pagination helper
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   private async paginateQuery(
-    filter: Record<string, any>,
+    filter: Record<string, unknown>,
     options: PaginationOptions
   ): Promise<PaginatedResponse<Problem>> {
     const { page, limit } = options;

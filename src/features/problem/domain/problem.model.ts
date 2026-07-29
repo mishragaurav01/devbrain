@@ -1,47 +1,58 @@
 import { Schema, model, models, Document } from 'mongoose';
-import { Problem, Source, AIOutputs } from './problem.types';
+import { Problem, Source, GenerationInput, GenerationOutput, AIOutput } from './problem.types';
 import { ProblemDifficulty, ProblemStatus, ProblemPlatform } from './problem.enums';
 import { PROBLEM_CONSTANTS } from './problem.constants';
 
 export interface ProblemDocument extends Omit<Problem, 'id'>, Document {
-  id: string; // Ensuring id is strongly typed as string map
+  id: string;
 }
 
 const sourceSchema = new Schema<Source>(
   {
-    platform: {
-      type: String,
-      enum: Object.values(ProblemPlatform),
-      required: true,
-      trim: true,
-    },
-    url: {
-      type: String,
-      trim: true,
-      maxlength: PROBLEM_CONSTANTS.URL_MAX_LENGTH,
-    },
+    platform: { type: String, enum: Object.values(ProblemPlatform), required: true, trim: true },
+    url: { type: String, trim: true, maxlength: PROBLEM_CONSTANTS.URL_MAX_LENGTH },
   },
   { _id: false, strict: true }
 );
 
-const aiOutputsSchema = new Schema<AIOutputs>(
+const generationInputSchema = new Schema<GenerationInput>(
   {
-    githubReadme: { type: String, trim: true },
-    linkedinPost: { type: String, trim: true },
-    portfolioPage: { type: String, trim: true },
-    revisionNotes: { type: String, trim: true },
+    approach: { type: String, required: true, trim: true },
+    lessons: [{ type: String, trim: true }],
+    mistakes: [{ type: String, trim: true }],
+    alternatives: [{ type: String, trim: true }],
+    notes: { type: String, trim: true },
+  },
+  { _id: false, strict: true, minimize: false }
+);
+
+const generationOutputSchema = new Schema<GenerationOutput>(
+  {
+    githubReadme: { type: String, required: true, trim: true },
+    linkedinPost: { type: String, required: true, trim: true },
+    portfolioPage: { type: String, required: true, trim: true },
+    revisionNotes: { type: String, required: true, trim: true },
     interviewQuestions: [{ type: String, trim: true }],
-    imagePrompt: { type: String, trim: true },
+    imagePrompt: { type: String, required: true, trim: true },
     tags: [{ type: String, trim: true }],
+  },
+  { _id: false, strict: true, minimize: false }
+);
+
+const aiOutputSchema = new Schema<AIOutput>(
+  {
+    generationInput: { type: generationInputSchema, required: true },
+    generationOutput: { type: generationOutputSchema, required: true },
     version: { type: Number, required: true, default: 1 },
     generatedAt: { type: Date, required: true, default: Date.now },
   },
-  { _id: false, strict: true, minimize: false }
+  { _id: false, strict: true }
 );
 
 const problemSchema = new Schema<ProblemDocument>(
   {
     userId: { type: String, required: true, index: true },
+    slug: { type: String, required: true, trim: true, immutable: true },
     title: {
       type: String,
       required: true,
@@ -55,18 +66,13 @@ const problemSchema = new Schema<ProblemDocument>(
       required: true,
       index: true,
     },
-    topic: {
-      type: String,
-      trim: true,
-      index: true,
-      maxlength: PROBLEM_CONSTANTS.TOPIC_MAX_LENGTH,
-    },
+    topic: { type: String, trim: true, index: true, maxlength: PROBLEM_CONSTANTS.TOPIC_MAX_LENGTH },
     pattern: { type: String, trim: true, maxlength: PROBLEM_CONSTANTS.PATTERN_MAX_LENGTH },
     language: { type: String, required: true, trim: true },
     code: {
       type: String,
       required: true,
-      trim: true, // We might not want to trim aggressively, but leading/trailing is fine.
+      trim: true,
       maxlength: PROBLEM_CONSTANTS.CODE_MAX_LENGTH,
     },
     approach: { type: String, trim: true, maxlength: PROBLEM_CONSTANTS.APPROACH_MAX_LENGTH },
@@ -95,12 +101,12 @@ const problemSchema = new Schema<ProblemDocument>(
       required: true,
       index: true,
     },
-    aiOutputs: { type: aiOutputsSchema, required: false },
+    aiOutput: { type: aiOutputSchema, required: false },
   },
   {
     timestamps: true,
     strict: true,
-    minimize: false, // preserve explicitly empty objects if they exist
+    minimize: false,
     toJSON: {
       virtuals: true,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -114,7 +120,8 @@ const problemSchema = new Schema<ProblemDocument>(
   }
 );
 
-// Compound Indexes for frequent access patterns:
+// Compound Indexes for uniqueness and access patterns
+problemSchema.index({ userId: 1, slug: 1 }, { unique: true });
 problemSchema.index({ userId: 1, status: 1 });
 problemSchema.index({ userId: 1, topic: 1 });
 problemSchema.index({ userId: 1, difficulty: 1 });

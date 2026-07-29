@@ -8,6 +8,7 @@ export enum ProblemStatus {
   ACTIVE = 'active',
   ARCHIVED = 'archived',
   REVIEW = 'review',
+  DELETED = 'deleted',
 }
 
 export enum ProblemPlatform {

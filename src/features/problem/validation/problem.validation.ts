@@ -7,19 +7,33 @@ const sourceSchema = z.object({
   url: z.string().url().max(PROBLEM_CONSTANTS.URL_MAX_LENGTH).optional().or(z.literal('')),
 });
 
-const aiOutputsSchema = z.object({
-  githubReadme: z.string().optional(),
-  linkedinPost: z.string().optional(),
-  portfolioPage: z.string().optional(),
-  revisionNotes: z.string().optional(),
-  interviewQuestions: z.array(z.string()).optional(),
-  imagePrompt: z.string().optional(),
-  tags: z.array(z.string()).optional(),
+const generationInputSchema = z.object({
+  approach: z.string().min(1),
+  lessons: z.array(z.string()),
+  mistakes: z.array(z.string()),
+  alternatives: z.array(z.string()).optional(),
+  notes: z.string().optional(),
+});
+
+const generationOutputSchema = z.object({
+  githubReadme: z.string().min(1),
+  linkedinPost: z.string().min(1),
+  portfolioPage: z.string().min(1),
+  revisionNotes: z.string().min(1),
+  interviewQuestions: z.array(z.string()),
+  imagePrompt: z.string().min(1),
+  tags: z.array(z.string()),
+});
+
+const aiOutputSchema = z.object({
+  generationInput: generationInputSchema,
+  generationOutput: generationOutputSchema,
   version: z.number().int().positive().default(1),
   generatedAt: z.coerce.date().default(() => new Date()),
 });
 
 export const createProblemSchema = z.object({
+  slug: z.string().min(1).max(PROBLEM_CONSTANTS.TITLE_MAX_LENGTH).trim(),
   title: z.string().min(1).max(PROBLEM_CONSTANTS.TITLE_MAX_LENGTH).trim(),
   source: sourceSchema,
   difficulty: z.nativeEnum(ProblemDifficulty),
@@ -37,6 +51,6 @@ export const createProblemSchema = z.object({
   status: z.nativeEnum(ProblemStatus).default(ProblemStatus.ACTIVE),
 });
 
-export const updateProblemSchema = createProblemSchema.partial().extend({
-  aiOutputs: aiOutputsSchema.optional(),
+export const updateProblemSchema = createProblemSchema.omit({ slug: true }).partial().extend({
+  aiOutput: aiOutputSchema.optional(),
 });

@@ -108,3 +108,16 @@ Rather than building globally scattered `Controllers`, `Services`, and `Routes`,
 2. **Handle Errors Responsibly:** Never throw random error strings. Instead, leverage `ValidationError`, `NotFoundError`, etc., via the `AppError` base core from `src/lib/errors`.
 3. **Strict Typography Responses:** Rely on standard wrappers built into `successResponse` and `errorResponse` within APIs to preserve uniformity.
 4. **Environment Mutations:** For any `.env` addition, reflect the required key within the Zod schema housed inside `src/config/env.ts` immediately.
+
+## Domain Events (Future)
+
+_(TODO: Introduce Event-Driven Architecture)_
+Event dispatchers should eventually be triggered downstream from Repository bounds. Models and repositories currently operate strictly synchronously but are conceptually isolated to embrace pub/sub models without structural redesign constraints.
+
+Future events to be integrated via Event Bus:
+
+- `ProblemCreated`
+- `ProblemUpdated`
+- `ProblemArchived`
+- `ProblemDeleted`
+- `AIGenerationCompleted`

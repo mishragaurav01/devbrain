@@ -9,4 +9,11 @@ export enum HttpStatus {
   INTERNAL_SERVER_ERROR = 500,
 }
 
-export const STATUS_VALUES = ['active', 'inactive', 'pending', 'archived'] as const;
+export const STATUS_VALUES = [
+  'active',
+  'inactive',
+  'pending',
+  'archived',
+  'review',
+  'deleted',
+] as const;

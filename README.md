@@ -69,11 +69,42 @@ src/
 - `npm run type-check` - Performs a compilation check without emitting files (`tsc --noEmit`)
 - `npm run prepare` - Prepares and installs locally specified git hooks
 
+## Architecture Overview
+
+The system strictly adheres to Clean Architecture and SOLID principles.
+
+- **Domain/Features Layer**: Contains feature-specific business logic (`src/features`).
+- **Data Layer**: Database configuration and Mongoose connections (`src/lib/database`).
+- **Shared Layer**: Reusable boundaries such as standard responses (`src/lib/responses`), logging (`src/lib/logger`), explicit application errors (`src/lib/errors`), and shared validation helpers (`src/lib/validation`).
+  Modules expose `index.ts` (barrel exports) to keep imports minimal and organized. Magic numbers and nested literals are moved into cleanly segregated constants under `src/constants/`.
+
+## Feature Module Philosophy
+
+Rather than building globally scattered `Controllers`, `Services`, and `Routes`, this project follows a feature-centric structure inside `src/features/`.
+
+- Every feature must be cohesive and highly encapsulated.
+- Cross-feature calls should rely on decoupled service boundaries or abstract integrations, mapped from explicit system-wide responses.
+- Reusability happens only dynamically through abstracted code stored in `src/utils/` and `src/lib/`.
+
+## Branch Strategy
+
+- `main` - Highly protected. Never commit here directly.
+- `feature/<name>` - Used for adding brand-new components or systems.
+- `bugfix/<name>` - Used for fixing localized bugs.
+- `hotfix/<name>` - Urgent fixes responding sequentially to critical application errors.
+
 ## Development Workflow
 
-When contributing to `devbrain`:
+1. Cut a branch from `main` using the appropriate prefix (`feature/`, `bugfix/`).
+2. Adhere rigorously to the **Feature Module Philosophy** & **Architecture Overview**.
+3. Format edits using `npm run prettier --write .` locally.
+4. Execute `npm run type-check` to identify type violations.
+5. Create a descriptive commit. Husky git hooks trigger `lint-staged` implicitly to ensure compliance.
+6. Submit a PR against `main`.
 
-1. Use feature branch development (`feature/<your-feature>`).
-2. When creating a commit, `pre-commit` hooks automatically trigger linting (`eslint`), formatting (`prettier`), and type-checking across staged files via `lint-staged`.
-3. If an error persists in the logs, correct it before re-committing; bypassing the hook is highly discouraged.
-4. Adhere to **SOLID Principles** & **Clean Architecture**, extracting utilities or independent logic into `src/utils` or `src/lib`. Feature-dependent layers must reside within `src/features`.
+## Contribution Guide
+
+1. **Do not use magic numbers:** Import pre-defined constraints natively via `src/constants/status.ts`, `app.ts` as needed.
+2. **Handle Errors Responsibly:** Never throw random error strings. Instead, leverage `ValidationError`, `NotFoundError`, etc., via the `AppError` base core from `src/lib/errors`.
+3. **Strict Typography Responses:** Rely on standard wrappers built into `successResponse` and `errorResponse` within APIs to preserve uniformity.
+4. **Environment Mutations:** For any `.env` addition, reflect the required key within the Zod schema housed inside `src/config/env.ts` immediately.

@@ -5,6 +5,7 @@ export interface ApiResponse<T = unknown> {
   message: string;
   data?: T;
   error?: unknown;
+  meta?: Record<string, unknown>;
 }
 
 export interface PaginationOptions {

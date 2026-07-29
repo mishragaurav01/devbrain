@@ -1,12 +1,14 @@
 import { z } from 'zod';
-import { ValidationError } from '@/lib/errors';
 
-export const validate = <T>(schema: z.ZodSchema<T>, data: unknown): T => {
+export type ValidationResult<T> =
+  { success: true; data: T } | { success: false; errors: z.ZodIssue[] };
+
+export const validate = <T>(schema: z.ZodSchema<T>, data: unknown): ValidationResult<T> => {
   const result = schema.safeParse(data);
   if (!result.success) {
-    throw new ValidationError(result.error.message);
+    return { success: false, errors: result.error.issues };
   }
-  return result.data;
+  return { success: true, data: result.data };
 };
 
 // Reusable generic schemas
